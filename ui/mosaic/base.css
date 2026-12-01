@@ -95,7 +95,9 @@
   --color-light-15: #d5dbdf;
   --color-light-20: #c8d0d4;
   --color-light-40: #96a2a9;
+  --color-light-44: #8c99a0;
   --color-light-60: #64757e;
+  --color-light-65: #586973;
   --color-dark-0: #15181f;
   --color-dark-1: #171a21;
   --color-dark-1_5: #181b22;
@@ -106,6 +108,7 @@
   --color-dark-20: #43464c;
   --color-dark-30: #5a5d62;
   --color-dark-40: #717479;
+  --color-dark-45: #7c7f84;
   --color-dark-60: #9ea1a5;
   --color-midnight-0: #010206;
   --color-midnight-2_5: #07080c;
@@ -238,8 +241,10 @@
   --text-subhead: 0.8125rem;
   --text-body: 0.875rem;
   --text-title: 1rem;
+  --text-title--line-height: 1.5;
   --text-title--font-weight: 500;
   --text-large-title: 1.125rem;
+  --text-large-title--line-height: 1.5;
   --text-large-title--font-weight: 600;
   --width-dialog-small: 27.5rem;
   --width-dialog-medium: 40rem;
@@ -284,7 +289,7 @@
   --state-button-hover: var(--color-light-8_5);
   --label: var(--color-dark-0);
   --label-secondary: var(--color-dark-30);
-  --label-tertiary: var(--color-dark-60);
+  --label-tertiary: var(--color-dark-45);
   --label-shimmer: var(--color-theme-400);
   --label-theme: var(--color-theme-700);
   --label-link: var(--color-theme-600);
@@ -391,6 +396,8 @@
   --state-selected-tint: var(--color-theme-900);
   --state-active: var(--color-midnight-16);
   --state-button-hover: var(--color-midnight-14);
+  --label-secondary: var(--color-light-44);
+  --label-tertiary: var(--color-light-65);
   --separator-primary: var(--color-midnight-16);
   --separator-primary-translucent: rgba(250, 253, 255, 0.16);
   --separator-secondary: var(--color-midnight-10);
@@ -565,11 +572,13 @@
 }
 :where(.mosaic-base h1) {
   font-size: var(--text-large-title);
+  line-height: var(--tw-leading, var(--text-large-title--line-height));
   font-weight: var(--tw-font-weight, var(--text-large-title--font-weight));
   font-variation-settings: "opsz" 32;
 }
 :where(.mosaic-base h2) {
   font-size: var(--text-title);
+  line-height: var(--text-title--line-height);
   font-weight: var(--font-weight-medium);
 }
 :where(.mosaic-base h3, .mosaic-base label) {

@@ -127,10 +127,10 @@ aside h1 .version {
   color: var(--label-tertiary);
 }
 aside h2 {
-  font-size: var(--text-subhead);
-  font-weight: 500;
-  color: var(--muted);
-  height: 28px;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  color: var(--label-tertiary);
+  height: 32px;
   margin: 16px 0 0;
 }
 aside nav,
