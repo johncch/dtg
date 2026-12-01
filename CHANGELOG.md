@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.6.1] - 2026-11-30
+
+- The color editor can check contrast. Turn on Contrast from the "more" menu
+  beside its close button to see the color on a ground, its WCAG ratio, and the
+  AA and AAA checks for normal and large text. The ground is the mode's
+  background for a role and the page background for a palette entry or system
+  param, and you can pick another color or role for it.
+- An editor embedded in an iframe accepts `dtg:tint` from the host page, as it
+  does `dtg:background`, to set the tint behind the selected page in its
+  sidebar.
+
 ## [0.6.0] - 2026-11-23
 
 - Editor UI improvements on a system's page:
