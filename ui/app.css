@@ -2009,15 +2009,29 @@ button.editor-source-mode[aria-pressed="true"] {
   opacity: 0.4;
 }
 .editor-facts {
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
+  padding-top: 6px;
   font-size: var(--text-subhead);
 }
 .editor-facts .tip-facts {
+  flex: 1;
   min-width: 0;
 }
 .editor-facts .tip-facts code {
-  white-space: normal;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.editor-facts .copyable {
+  position: relative;
+}
+.editor-facts .copyable .copy {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: var(--page-bg, #ffffff);
+}
+.editor-facts .copyable .copy:hover {
+  background: var(--page-bg, #ffffff);
 }
 .ref-input {
   font-family: var(--font-mono);
@@ -2363,6 +2377,9 @@ button.editor-source-mode[aria-pressed="true"] {
 }
 .probe-preview {
   flex: none;
+}
+.probe-preview .tip-facts {
+  flex: 1;
 }
 .probe-controls {
   min-width: 0;
@@ -2739,6 +2756,14 @@ body.on-dark .alpha-bar {
   background: var(--danger-bg);
   color: var(--danger);
 }
+.tag.gamut {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  background: var(--page-bg, #ffffff);
+  color: var(--muted);
+  cursor: default;
+}
 .tip {
   font-size: var(--text-subhead);
   display: flex;
@@ -2759,8 +2784,9 @@ body.on-dark .tip {
 }
 .tip-swatch {
   position: relative;
+  align-self: stretch;
   width: 92px;
-  height: 92px;
+  min-height: 92px;
   flex-shrink: 0;
   border-radius: var(--radius-sm);
   overflow: hidden;
@@ -2775,10 +2801,8 @@ body.on-dark .tip {
   pointer-events: none;
 }
 .tip-swatch span {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  inset: 0;
 }
 .color-facts {
   display: flex;
@@ -2810,11 +2834,15 @@ body.on-dark .tip {
   align-items: baseline;
   gap: 6px;
 }
+.copyable .approximate {
+  color: var(--muted);
+  cursor: default;
+}
 .copyable .copy {
   margin-left: auto;
   padding: 0 5px;
   border-radius: var(--radius-sm);
-  color: var(--muted);
+  color: var(--link);
   font: inherit;
   font-size: var(--text-caption);
   visibility: hidden;
@@ -2822,6 +2850,9 @@ body.on-dark .tip {
 .copyable:hover .copy,
 .copyable .copy:focus-visible {
   visibility: visible;
+}
+.copyable .copy:hover {
+  color: var(--link);
 }
 .tip-name {
   font-weight: 600;

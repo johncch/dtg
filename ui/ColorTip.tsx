@@ -19,21 +19,18 @@ import { isGradient, paintCss, paintIsOpaque, type Paint } from "./paint.js";
 
 const trim = (n: number, digits: number) => String(Number(n.toFixed(digits)));
 
-type Reach =
-  | { where: "srgb" }
-  | { where: "p3"; p3: string }
-  | { where: "beyond"; p3: string };
+type Reach = "srgb" | "p3" | "beyond";
 
 function reachOf(color: Color): Reach {
-  if (!needsMapping(color, "srgb")) return { where: "srgb" };
-  const p3 = formatColor(color, "display-p3");
-  return needsMapping(color, "display-p3") ? { where: "beyond", p3 } : { where: "p3", p3 };
+  if (!needsMapping(color, "srgb")) return "srgb";
+  return needsMapping(color, "display-p3") ? "beyond" : "p3";
 }
 
-const REACH_LABEL: Record<Reach["where"], string> = {
-  srgb: "sRGB color space",
-  p3: "P3 color space",
-  beyond: "outside P3",
+/** The gamut a color is in, as a tag under its swatch, and what that means for the values beside it. */
+const GAMUT_TAG: Record<Reach, { label: string; meaning: string }> = {
+  srgb: { label: "sRGB", meaning: "Inside sRGB. Every value shown is exact." },
+  p3: { label: "P3", meaning: "Inside Display P3, outside sRGB. Hex, rgb and hsl are the nearest sRGB color." },
+  beyond: { label: "Beyond P3", meaning: "Outside Display P3. Only oklch is exact; the rest are the nearest color." },
 };
 
 const INSIDE_INSET = 128;
@@ -153,6 +150,9 @@ function SolidFacts({ color, reference }: { color: Color; reference?: ReactNode 
   const srgb = srgbFormsOf(color);
   const reach = reachOf(color);
   const name = useColorName(color);
+  const gamut = GAMUT_TAG[reach];
+  const nearestSrgb = reach === "srgb" ? undefined : "Nearest sRGB color";
+  const p3 = formatColor(color, "display-p3");
 
   return (
     <div className="color-facts">
@@ -165,20 +165,17 @@ function SolidFacts({ color, reference }: { color: Color; reference?: ReactNode 
       <div className="color-facts-body">
         <div className={isOpaque(color) ? "tip-swatch" : "tip-swatch tip-swatch-translucent"}>
           <span style={{ background: paintCss(color) }} />
+          <div className="tag gamut" title={gamut.meaning}>
+            {gamut.label}
+          </div>
         </div>
         <div className="tip-facts">
-          <Copyable value={srgb.hex} />
-          <Copyable value={srgb.rgb} />
-          <Copyable value={srgb.hsl} />
+          <Copyable value={srgb.hex} nearest={nearestSrgb} />
+          <Copyable value={srgb.rgb} nearest={nearestSrgb} />
+          <Copyable value={srgb.hsl} nearest={nearestSrgb} />
           <Copyable value={`oklch(${trim(L, 3)} ${trim(C, 3)} ${trim(hue, 1)}${alpha})`} />
-          {reach.where !== "srgb" && (
-            <Copyable value={reach.p3} note={reach.where === "beyond" ? "nearest P3" : undefined} />
-          )}
-          <span className="tip-status">
-            {REACH_LABEL[reach.where]}
-            {reach.where !== "srgb" && " · hex, rgb and hsl are the nearest sRGB"}
-            {!isOpaque(color) && ` · ${trim(color.alpha * 100, 1)}% opacity`}
-          </span>
+          <Copyable value={p3} shown={p3.replace("color(display-p3 ", "p3(")} nearest={reach === "beyond" ? "Nearest Display P3 color" : undefined} />
+          {!isOpaque(color) && <span className="tip-status">{trim(color.alpha * 100, 1)}% opacity</span>}
         </div>
       </div>
     </div>
@@ -186,7 +183,18 @@ function SolidFacts({ color, reference }: { color: Color; reference?: ReactNode 
 }
 
 /** One value, with a button that copies it; the button says so for a moment after. */
-function Copyable({ value, note }: { value: string; note?: string }) {
+function Copyable({
+  value,
+  shown = value,
+  nearest,
+}: {
+  /** What is copied. */
+  value: string;
+  /** What is read, where the value has a shorter way to be written that is not CSS. */
+  shown?: string;
+  /** Said on hover of the mark that the value only approximates the color. */
+  nearest?: string;
+}) {
   const [copied, setCopied] = useState(false);
   const copy = () => {
     navigator.clipboard.writeText(value).then(() => {
@@ -196,10 +204,14 @@ function Copyable({ value, note }: { value: string; note?: string }) {
   };
   return (
     <span className="copyable">
-      <code>{value}</code>
-      {note && <span className="muted"> {note}</span>}
+      {nearest && (
+        <span className="approximate" title={nearest} aria-label={nearest}>
+          ≈
+        </span>
+      )}
+      <code title={value}>{shown}</code>
       <button type="button" className="copy" aria-label={`Copy ${value}`} onClick={copy}>
-        {copied ? "copied" : "copy"}
+        {copied ? "Copied" : "Copy"}
       </button>
     </span>
   );
