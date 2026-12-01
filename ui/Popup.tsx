@@ -105,7 +105,9 @@ export function Popup({
   const grip = useRef<Point | null>(null);
   const handle = {
     onPointerDown: (event: PointerEvent<HTMLElement>) => {
-      if (!placement.open || (event.target as Element).closest("button, input, select")) return;
+      const target = event.target as Element;
+      // A menu opened from the grip is portaled out of it, yet its events still bubble here through React.
+      if (!placement.open || !event.currentTarget.contains(target) || target.closest("button, input, select")) return;
       event.currentTarget.setPointerCapture(event.pointerId);
       grip.current = { x: event.clientX - placement.at.x, y: event.clientY - placement.at.y };
     },

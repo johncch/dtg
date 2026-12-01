@@ -176,6 +176,7 @@ function RoleRow({
                 }),
                 transparent: true,
                 inherits: parent == null ? null : { mode: parent, ref: role.perMode[snapshot.modes.indexOf(parent)].ref },
+                ground: { name: `${snapshot.modes[index]} background`, color: snapshot.modeDetails[index].background },
               }}
             />
           </td>

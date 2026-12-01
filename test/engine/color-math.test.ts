@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import {
   alphaComposite,
   composite,
+  contrastRatio,
   convert,
   formatAuthored,
   formatColor,
@@ -46,13 +47,10 @@ describe("against published values", () => {
   });
 
   test("WCAG relative luminance gives the published contrast ratios", () => {
-    const luminance = (hex: string) => luminanceOf(hexToOklab(hex));
-    const contrast = (a: string, b: string) => {
-      const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-      return (light + 0.05) / (dark + 0.05);
-    };
+    const contrast = (a: string, b: string) => contrastRatio(parseColor(a, a), parseColor(b, b));
     assertClose([contrast("#000000", "#ffffff")], [21], 1e-3, "black on white");
     assertClose([contrast("#777777", "#ffffff")], [4.48], 5e-3, "#777 on white");
+    assertClose([contrast("#00000080", "#ffffff")], [contrast("#808080", "#ffffff")], 0.06, "half black lands as mid gray");
   });
 
   test("tone is CIE L*: #777 is mid gray and white is 100", () => {

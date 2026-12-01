@@ -1,5 +1,5 @@
 import { Moon, Sun } from "lucide-react";
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { parseColor, toOklab, type Color } from "../src/engine/color-math.js";
 import type { SnapshotBackground } from "../src/engine/snapshot.js";
 import { paintCss } from "./paint.js";
@@ -10,13 +10,22 @@ const EMBEDDED = window.parent !== window;
 /** OKLab lightness under which the page's own text and borders switch to their light-on-dark set. */
 const DARK_BELOW = 0.6;
 
+const PageBackground = createContext<Color>(parseColor("#ffffff", "background"));
+
+export const PageBackgroundProvider = PageBackground.Provider;
+
+/** The background the app is drawn on now. */
+export function usePageBackground(): Color {
+  return useContext(PageBackground);
+}
+
 /**
  * Which background the app is drawn on: one per distinct mode background, and
  * the choice is this browser's, remembered by the first mode seen on it. Inside an
  * iframe, the host page can override it with `{ type: "dtg:background",
  * color }` (hex or `oklch()`); `color: null` hands the choice back.
  */
-export function Appearance({ backgrounds }: { backgrounds: SnapshotBackground[] }) {
+export function useAppearance(backgrounds: SnapshotBackground[]): { color: Color; choose: (mode: string) => void } {
   const [activeName, setActiveName] = useState(() => localStorage.getItem(ACTIVE));
   const [hostColor, setHostColor] = useState<Color | null>(null);
   const active = backgrounds.find((background) => background.modes.includes(activeName ?? "")) ?? backgrounds[0];
@@ -51,6 +60,19 @@ export function Appearance({ backgrounds }: { backgrounds: SnapshotBackground[] 
     return () => removeEventListener("message", onMessage);
   }, []);
 
+  return {
+    color,
+    choose: (mode) => {
+      localStorage.setItem(ACTIVE, mode);
+      setActiveName(mode);
+      setHostColor(null);
+    },
+  };
+}
+
+export function Appearance({ backgrounds, color, onChoose }: { backgrounds: SnapshotBackground[]; color: Color; onChoose: (mode: string) => void }) {
+  const css = paintCss(color);
+  const dark = toOklab(color)[0] < DARK_BELOW;
   return (
     <Popup title="Appearance" className="nav-add" label={<>{dark ? <Moon size={16} aria-hidden /> : <Sun size={16} aria-hidden />}<span className="sr-only">Appearance</span></>} focus="panel">
       {(panel) => (
@@ -68,11 +90,7 @@ export function Appearance({ backgrounds }: { backgrounds: SnapshotBackground[] 
                   type="button"
                   className={chosen ? "editor-palette-color editor-palette-chosen" : "editor-palette-color"}
                   aria-pressed={chosen}
-                  onClick={() => {
-                    localStorage.setItem(ACTIVE, background.modes[0]);
-                    setActiveName(background.modes[0]);
-                    setHostColor(null);
-                  }}
+                  onClick={() => onChoose(background.modes[0])}
                 >
                   <span className="swatch editor-before">
                     <span className="swatch-color" style={{ background: paintCss(background.color) }} />

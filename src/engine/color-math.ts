@@ -607,6 +607,13 @@ export function luminanceOf(lab: Oklab): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+/** The WCAG contrast ratio of a color on a ground, 1 to 21. A translucent color is measured as it lands on the ground. */
+export function contrastRatio(color: Color, ground: Color): number {
+  const landed = isOpaque(color) ? color : composite(color, ground, color.alpha, "srgb");
+  const [lighter, darker] = [luminanceOf(toOklab(landed)), luminanceOf(toOklab(ground))].sort((a, b) => b - a);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
 /** The luminance a tone (CIELAB L*, 0–100) stands for. */
 export function luminanceOfTone(tone: number): number {
   return tone > 8 ? ((tone + 16) / 116) ** 3 : tone / (24389 / 27);

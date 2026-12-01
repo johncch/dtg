@@ -15,6 +15,7 @@ import {
 import type { EditTarget } from "../../src/engine/edit.js";
 import { formatRef, INHERIT } from "../../src/engine/selector.js";
 import type { SnapshotConstant, SnapshotGradient, SnapshotSystem } from "../../src/engine/snapshot.js";
+import { usePageBackground } from "../Appearance.js";
 import { ColorFacts, ColorTip } from "../ColorTip.js";
 import { useProjectGamut } from "../gamut.js";
 import { Alert } from "../Alert.js";
@@ -23,6 +24,7 @@ import { isGradient, paintCss, paintIsOpaque, type Paint } from "../paint.js";
 import type { PopupPanel } from "../Popup.js";
 import { firstError, useTrying } from "../preview.js";
 import type { ResolvedGradientRef } from "../../src/engine/resolve.js";
+import { ContrastSection, EditorMenu, useContrastShown, type ContrastGround } from "./Contrast.js";
 import { GradientControls } from "./GradientControls.js";
 import { Picker } from "./Picker.js";
 import {
@@ -78,6 +80,7 @@ export function ValueEditor({
   inherits = null,
   gradient = null,
   paletteGradients = [],
+  ground = null,
   panel,
   onPreview,
   onCommit,
@@ -101,6 +104,8 @@ export function ValueEditor({
   gradient?: ResolvedGradientRef | null;
   /** The palette's gradients, offered beside its colors where the value may be a gradient. */
   paletteGradients?: SnapshotGradient[];
+  /** What the value is seen on unless another ground is chosen, where that is known: the panel then offers its contrast. */
+  ground?: ContrastGround | null;
   panel: PopupPanel;
   /** Called with the value being tried, or null when it is back to the one it opened on. */
   onPreview: (value: string | null) => void;
@@ -111,6 +116,7 @@ export function ValueEditor({
   scopeKey?: string;
 }) {
   const gamut = useProjectGamut();
+  const [contrastShown, setContrastShown] = useContrastShown();
   // The surface redraws with the value being tried, so what it opened on is taken once.
   const [original] = useState(value);
   const [originalColor] = useState(() =>
@@ -316,6 +322,7 @@ export function ValueEditor({
             </span>
           )}
         </span>
+        {ground && <EditorMenu contrastShown={contrastShown} onContrastShown={setContrastShown} />}
         {panel.close}
       </div>
       {scopeLine?.({
@@ -506,6 +513,7 @@ export function ValueEditor({
           </div>
         )}
       </div>
+      {ground && contrastShown && <ContrastSection color={gradient ? null : current} backdrop={ground} constants={constants} roles={colorRoles} />}
     </form>
   );
 }
@@ -527,11 +535,13 @@ export function TargetValueEditor({
   "drawn" | "onPreview" | "onCommit" | "scopeLine" | "scopeKey"
 >) {
   const { preview, commit, refusal } = useTrying();
+  const page = usePageBackground();
   const drawn: Drawn = !refusal
     ? { kind: "color", color }
     : (kindRefused(refusal, target) ?? { kind: "refused", error: `- ${concise(firstError(refusal))}` });
   return (
     <ValueEditor
+      ground={{ name: "page background", color: page }}
       {...editor}
       drawn={drawn}
       onPreview={(value) =>
@@ -635,7 +645,7 @@ function colorOrNull(written: string): Color | null {
 }
 
 /** The color a value comes to when the editor can tell on its own: a color, a palette color, or a role. */
-function colorOf(
+export function colorOf(
   written: string,
   constants: SnapshotConstant[],
   roles: Choice[],
