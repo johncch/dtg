@@ -4,6 +4,7 @@ import { curveAt, type CurveValue, type Ease } from "../src/engine/curve-math.js
 import type { Edit, EditTarget } from "../src/engine/edit.js";
 import { curveDrawing, type CurveDrawing as Drawing, type ResolvedCurve } from "../src/engine/resolve.js";
 import type { SnapshotSystem } from "../src/engine/snapshot.js";
+import { Hint } from "./Hint.js";
 import { EDITABLE } from "./mode.js";
 import { paintCss } from "./paint.js";
 import { Popup, type PopupPanel } from "./Popup.js";
@@ -66,6 +67,8 @@ function displayRange(curve: ResolvedCurve): Range {
   return { min: Math.max(curve.min, -reach), max: Math.min(curve.max, reach) };
 }
 
+const EASE_NAMES = ["x1", "y1", "x2", "y2"];
+
 const round = (n: number) => Number(n.toFixed(Math.abs(n) >= 10 ? 1 : 3));
 
 function CurveEditor({
@@ -121,6 +124,8 @@ function CurveEditor({
   return (
     <form
       className="ref-editor curve-editor"
+      // A field's step is how far its arrows move it, not a rule its value has to keep.
+      noValidate
       onSubmit={(event) => {
         event.preventDefault();
         panel.dismiss();
@@ -128,9 +133,9 @@ function CurveEditor({
     >
       <div className="editor-head" {...panel.handle}>
         <span className="ref-editor-heading">{name}</span>
+        <ParamScopeControl scope={scope} unlink={() => scope && commit(unlinkEdit(scope, JSON.stringify(opened)))} fallBack={fallBack} />
         {panel.close}
       </div>
-      <ParamScopeControl scope={scope} unlink={() => scope && commit(unlinkEdit(scope, JSON.stringify(opened)))} fallBack={fallBack} />
       {original.label && <p className="curve-label">{original.label}</p>}
       <CurveDrawing curve={value} drawn={drawn} range={range} width={300} height={198} bounds={original} onChange={setValue} />
       <div className="curve-fields">
@@ -150,7 +155,8 @@ function CurveEditor({
             {value.easing[s].map((n, i) => (
               <NumberField
                 key={i}
-                label={`easing ${side}, ${["x1", "y1", "x2", "y2"][i]}`}
+                label={`easing ${side}, ${EASE_NAMES[i]}`}
+                hint={EASE_NAMES[i]}
                 value={n}
                 min={i % 2 === 0 ? 0 : undefined}
                 max={i % 2 === 0 ? 1 : undefined}
@@ -174,6 +180,7 @@ function CurveEditor({
  */
 function NumberField({
   label,
+  hint,
   value,
   onChange,
   min,
@@ -181,6 +188,8 @@ function NumberField({
   step = 0.01,
 }: {
   label: string;
+  /** Shown on hover, for a field with no visible name of its own. */
+  hint?: string;
   value: number;
   onChange: (n: number) => void;
   /** What the arrows and arrow keys move it by. */
@@ -194,7 +203,7 @@ function NumberField({
   useEffect(() => {
     if (!typing.current) setText(String(value));
   }, [value]);
-  return (
+  const field = (
     <input
       className="ref-input"
       type="number"
@@ -215,9 +224,8 @@ function NumberField({
       }}
     />
   );
+  return hint ? <Hint text={hint}>{field}</Hint> : field;
 }
-
-const PAD = 10;
 
 /** Which point a drag holds: an end, or one of the four easing handles. */
 type Grip = "from" | "to" | { side: 0 | 1; handle: 0 | 1 };
@@ -244,7 +252,7 @@ function CurveDrawing({
   const { pivot, span, samples, marks, swatches, unit } = drawn;
   const grip = useRef<Grip | null>(null);
   const large = onChange != null;
-  const pad = large ? PAD : 3;
+  const pad = large ? 0 : 3;
   const strip = samples.length > 0 ? (large ? 10 : 4) : 0;
   const positions = large ? 12 : 0;
   const bar = large && swatches.length > 0 ? 10 : 0;
@@ -291,8 +299,8 @@ function CurveDrawing({
     const easing = curve.easing.map((ease) => [...ease]) as [Ease, Ease];
     easing[held.side][held.handle * 2] = Number(Math.min(1, Math.max(0, (at - segment.from[0]) / (segment.to[0] - segment.from[0]))).toFixed(2));
     if (segment.to[1] !== segment.from[1]) {
-      const share = (value - segment.from[1]) / (segment.to[1] - segment.from[1]);
-      easing[held.side][held.handle * 2 + 1] = Number(Math.min(3, Math.max(-2, share)).toFixed(2));
+      const inPlot = Math.min(range.max, Math.max(range.min, value));
+      easing[held.side][held.handle * 2 + 1] = Number(((inPlot - segment.from[1]) / (segment.to[1] - segment.from[1])).toFixed(2));
     }
     onChange({ ...curve, easing });
   }

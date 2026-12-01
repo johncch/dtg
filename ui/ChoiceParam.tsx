@@ -94,9 +94,9 @@ function ChoiceEditor({
     >
       <div className="editor-head" {...panel.handle}>
         <span className="ref-editor-heading">{name}</span>
+        <ParamScopeControl scope={scope} unlink={() => scope && commit(unlinkEdit(scope, opened))} fallBack={fallBack} />
         {panel.close}
       </div>
-      <ParamScopeControl scope={scope} unlink={() => scope && commit(unlinkEdit(scope, opened))} fallBack={fallBack} />
       <div className="choice-options" role="radiogroup" aria-label={name}>
         {options.map((option) => (
           <label key={option} className={option === picked ? "choice-option picked" : "choice-option"}>

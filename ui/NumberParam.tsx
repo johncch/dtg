@@ -106,9 +106,9 @@ function NumberEditor({
     >
       <div className="editor-head" {...panel.handle}>
         <span className="ref-editor-heading">{name}</span>
+        <ParamScopeControl scope={scope} unlink={() => scope && commit(unlinkEdit(scope, String(opened)))} fallBack={fallBack} />
         {panel.close}
       </div>
-      <ParamScopeControl scope={scope} unlink={() => scope && commit(unlinkEdit(scope, String(opened)))} fallBack={fallBack} />
       <input
         className="ref-input"
         type="number"

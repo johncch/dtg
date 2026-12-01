@@ -3219,11 +3219,16 @@ button.nav-new-collection[data-state="open"] {
   pointer-events: none;
 }
 .param-scope {
-  margin: 0 -16px;
-  padding: 0 16px 10px;
-  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
   font-size: var(--text-subhead);
   color: var(--muted);
+  white-space: nowrap;
+}
+.editor-bar > .param-scope {
+  margin-right: 32px;
+}
+.editor-bar:has(.editor-more) > .param-scope {
+  margin-right: 66px;
 }
 .param-scope-row {
   display: flex;
@@ -3235,9 +3240,6 @@ button.nav-new-collection[data-state="open"] {
 }
 .param-scope-action:hover {
   text-decoration: underline;
-}
-.value-editor > .param-scope {
-  margin: 0;
 }
 .profile-legend {
   display: inline-flex;

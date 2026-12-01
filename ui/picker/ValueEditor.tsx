@@ -110,7 +110,7 @@ export function ValueEditor({
   /** Called with the value being tried, or null when it is back to the one it opened on. */
   onPreview: (value: string | null) => void;
   onCommit: (value: string) => void;
-  /** A line under the heading about where the value is written, given a way to put the value back and a way to close without keeping it. */
+  /** Shown in the heading: where the value is written, given a way to put the value back and a way to close without keeping it. */
   scopeLine?: (controls: { original: string; drop: () => void }) => ReactNode;
   /** Changes when the place the value is written changes, so the value being tried is tried again there. */
   scopeKey?: string;
@@ -322,15 +322,15 @@ export function ValueEditor({
             </span>
           )}
         </span>
+        {scopeLine?.({
+          original,
+          drop: () => {
+            dropped.current = true;
+          },
+        })}
         {ground && <EditorMenu contrastShown={contrastShown} onContrastShown={setContrastShown} />}
         {panel.close}
       </div>
-      {scopeLine?.({
-        original,
-        drop: () => {
-          dropped.current = true;
-        },
-      })}
 
       {tried != null && drawn.kind === "refused" && (
         <Alert className="editor-refusal">

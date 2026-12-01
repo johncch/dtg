@@ -22,7 +22,7 @@ export function unlinkEdit(scope: ParamScope, value: string): Edit {
 }
 
 /**
- * The line under a param's panel heading saying where an edit goes, with the
+ * In a param's panel heading: where an edit goes, with the
  * one action that changes it: unlink a value from `defaults` onto this
  * system, or reset the system's own value to what is under it.
  */
