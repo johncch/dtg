@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fixes duplicate breaking on definition files with $root definitions
+
 ## [0.6.1] - 2026-11-30
 
 - The color editor can check contrast. Turn on Contrast from the "more" menu
@@ -74,16 +78,16 @@
   `dtcg:`. `css: { format: tailwind }` becomes `tailwind: <path>` (or
   `{ path, modes }`), and `--css-format tailwind` becomes `--tailwind <path>`;
   the old spellings are refused with a pointer. The Tailwind file is unchanged.
-- The `css` output names palette colors and system steps as the definition
-  does, without the `--color-` prefix: `--color-white` is now `--white`,
+- The `css` output names palette colors and system steps as the definition does,
+  without the `--color-` prefix: `--color-white` is now `--white`,
   `--color-sky-10` is `--sky-10`, and a palette gradient `--gradient-dawn` is
   `--dawn`. Roles keep their names. If your stylesheets read a `--color-*` or
   `--gradient-*` variable from the `css` output, rename those reads.
 - `omit` is replaced by two keys. A group's own color goes under `$root`, as in
   the DTCG format: `label: { $root: [...], secondary: [...] }` publishes
-  `--label` beside `--label-secondary`, and refs point at it as `label`. A
-  group that only organizes takes `virtual: true` and is left out of names.
-  Both work in role groups and palette groups. Rewrite a role's
+  `--label` beside `--label-secondary`, and refs point at it as `label`. A group
+  that only organizes takes `virtual: true` and is left out of names. Both work
+  in role groups and palette groups. Rewrite a role's
   `{ omit: true, refs: [...] }` as its group's `$root`, and a group's
   `omit: true` as `virtual: true`.
 
