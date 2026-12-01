@@ -1,7 +1,6 @@
 import * as Tooltip from "@radix-ui/react-tooltip";
 import { Menu, X } from "lucide-react";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { version } from "../package.json";
 import type { Color } from "../src/engine/color-math.js";
 import type { ResolvedDefinition } from "../src/engine/resolve.js";
 import type { Snapshot, SnapshotBackground, SnapshotSystem } from "../src/engine/snapshot.js";
@@ -130,7 +129,7 @@ function Brand({
     <div className="brand">
       <h1>
         <Link to={{ page: "definition" }}>
-          dtg <span className="version">{version}</span>
+          dtg <span className="version">{__DTG_VERSION__}</span>
         </Link>
       </h1>
       <div className="brand-actions">

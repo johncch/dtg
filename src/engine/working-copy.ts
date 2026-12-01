@@ -103,21 +103,33 @@ const sameTarget = (a: EditTarget, b: EditTarget) =>
  * file no longer has cannot, and comes back in `dropped` rather than failing
  * the rest.
  */
-export function workingText(copy: WorkingCopy): {
-  text: string;
-  dropped: Edit[];
-} {
-  let text = copy.diskText;
-  const dropped: Edit[] = [];
-  for (const edit of editsOf(copy)) {
+export function workingText(copy: WorkingCopy): WorkingText {
+  const edits = editsOf(copy);
+  const keys = edits.map((edit) => JSON.stringify(edit));
+  const known = lastReplay?.diskText === copy.diskText ? lastReplay : null;
+  let shared = 0;
+  if (known) while (shared < keys.length && shared < known.keys.length && known.keys[shared] === keys[shared]) shared += 1;
+  const texts = known ? known.texts.slice(0, shared) : [];
+  const applied = known ? known.applied.slice(0, shared) : [];
+  let text = texts.at(-1) ?? copy.diskText;
+  for (const edit of edits.slice(shared)) {
     try {
       text = applyEdits(text, [edit]);
+      applied.push(true);
     } catch {
-      dropped.push(edit);
+      applied.push(false);
     }
+    texts.push(text);
   }
-  return { text, dropped };
+  // A copy that is the last one with edits undone keeps the longer replay, for the redo.
+  if (!known || shared < keys.length || shared === known.keys.length) lastReplay = { diskText: copy.diskText, keys, texts, applied };
+  return { text, dropped: edits.filter((_, index) => !applied[index]) };
 }
+
+type WorkingText = { text: string; dropped: Edit[] };
+
+/** The last copy replayed, with the text after each of its edits: the next copy is nearly always this one and a step more. */
+let lastReplay: { diskText: string; keys: string[]; texts: string[]; applied: boolean[] } | null = null;
 
 /**
  * How `target` is addressed once the entry or group `from` is at `to`: what

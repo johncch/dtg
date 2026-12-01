@@ -84,6 +84,9 @@ git tag "v$version"
 # Pushing the tag is what triggers the publish workflow; pushing main does not.
 git push origin main "v$version"
 
+# The editor's bundle carries the version it was built at, so the local one is rebuilt at the tag.
+pnpm build
+
 echo
 echo "tagged v$version — the workflow publishes to npm and creates the GitHub release; watch it with:"
 echo "  gh run watch --exit-status \$(gh run list --workflow publish.yml --limit 1 --json databaseId -q '.[0].databaseId')"

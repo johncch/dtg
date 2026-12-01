@@ -1,6 +1,14 @@
-import { isAlias, isMap, isScalar, isSeq, parseDocument, Scalar, type Document, type Node, type Pair, type YAMLMap, type YAMLSeq } from "yaml";
+import { isAlias, isMap, isScalar, isSeq, parseDocument as parseYaml, Scalar, type Document, type Node, type Pair, type YAMLMap, type YAMLSeq } from "yaml";
 import { TOP_LEVEL_RESERVED } from "./resolve.js";
 import { INHERIT, ROOT } from "./selector.js";
+
+// Helpers here each take text and parse it, and several ask about the same
+// text in a row. Nothing may mutate the document this returns.
+let lastParsed: { text: string; doc: Document } | null = null;
+function parseDocument(text: string): Document {
+  if (lastParsed?.text !== text) lastParsed = { text, doc: parseYaml(text) };
+  return lastParsed.doc;
+}
 
 /** One value written in a definition: an authored color, or the ref a role holds for a mode. */
 export type EditTarget =
@@ -477,7 +485,7 @@ type LastRef = { node: Located; inFlowList: boolean; missing: number };
 function lastRefBefore(yamlText: string, target: EditTarget): LastRef | null {
   if (target.kind !== "ref") return null;
   const doc = parseDocument(yamlText);
-  const role = [target.section, ...target.role.split(".")];
+  const role = atRoot(doc, [target.section, ...target.role.split(".")]);
   const written = doc.getIn(role, true);
   const refs = isMap(written) ? written.get("refs", true) : written;
   if (!isSeq(refs) || target.mode < refs.items.length) return null;

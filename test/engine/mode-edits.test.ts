@@ -207,6 +207,13 @@ semantic:
     assert.doesNotMatch(text, /black/);
   });
 
+  test("a ref past the end of a group's own list is added under its $root", () => {
+    const text = applyEdits(`dtg: 1\nmodes: [light, dark]\npalette:\n  paper: "#ffffff"\n  ink: "#313133"\nsemantic:\n  label:\n    $root: [ink]\n    quiet: [ink, paper]\n`, [
+      { action: "set", target: { kind: "ref", section: "semantic", role: "label", mode: 1 }, value: "paper" },
+    ]);
+    assert.match(text, /\$root: \[ink, paper\]/);
+  });
+
   test("stays while another mode extends it, or it is the only one", () => {
     assert.throws(() => applyEdits(MAPPED, [{ action: "remove", target: { kind: "mode", name: "dark" } }]), /extended by black/);
     assert.throws(() => applyEdits(`dtg: 1\nmodes: [solo]\nsemantic:\n  a: [b]\n`, [{ action: "remove", target: { kind: "mode", name: "solo" } }]), /only mode/);
