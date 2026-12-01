@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## [0.6.2] - 2026-11-30
 
 - Fixes duplicate breaking on definition files with $root definitions
 
