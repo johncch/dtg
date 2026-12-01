@@ -878,7 +878,7 @@ Anything outside those three is a real defect. Promoting this check into a
       for what it shows to the page around it, so real components render under a
       proposed palette as it is edited. The host can post back a
       `dtg:background` color so a docked panel is drawn on the page's own
-      background.
+      background, and a `dtg:tint` color for the selected page in its sidebar.
 - [ ] Specimens: auto-generated nested surfaces, labels at small sizes on every
       surface, 1px separators and states, for the portable case with no host
       page.

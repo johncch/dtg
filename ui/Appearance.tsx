@@ -23,11 +23,14 @@ export function usePageBackground(): Color {
  * Which background the app is drawn on: one per distinct mode background, and
  * the choice is this browser's, remembered by the first mode seen on it. Inside an
  * iframe, the host page can override it with `{ type: "dtg:background",
- * color }` (hex or `oklch()`); `color: null` hands the choice back.
+ * color }` (hex or `oklch()`); `color: null` hands the choice back. The host
+ * can set the tint behind the selected page in the sidebar the same way, with
+ * `{ type: "dtg:tint", color }`.
  */
 export function useAppearance(backgrounds: SnapshotBackground[]): { color: Color; choose: (mode: string) => void } {
   const [activeName, setActiveName] = useState(() => localStorage.getItem(ACTIVE));
   const [hostColor, setHostColor] = useState<Color | null>(null);
+  const [hostTint, setHostTint] = useState<Color | null>(null);
   const active = backgrounds.find((background) => background.modes.includes(activeName ?? "")) ?? backgrounds[0];
   const color = hostColor ?? active.color;
   const css = paintCss(color);
@@ -41,17 +44,24 @@ export function useAppearance(backgrounds: SnapshotBackground[]): { color: Color
     document.documentElement.classList.toggle("dark", dark);
   }, [css, dark]);
 
+  const tintCss = hostTint && paintCss(hostTint);
+  useEffect(() => {
+    if (tintCss) document.body.style.setProperty("--state-selected-tint", tintCss);
+    else document.body.style.removeProperty("--state-selected-tint");
+  }, [tintCss]);
+
   useEffect(() => {
     if (!EMBEDDED) return;
     const onMessage = (event: MessageEvent) => {
       const data = event.data as { type?: unknown; color?: unknown } | null;
-      if (event.source !== parent || data?.type !== "dtg:background") return;
+      if (event.source !== parent || (data?.type !== "dtg:background" && data?.type !== "dtg:tint")) return;
+      const set = data.type === "dtg:background" ? setHostColor : setHostTint;
       if (data.color == null) {
-        setHostColor(null);
+        set(null);
         return;
       }
       try {
-        setHostColor(parseColor(data.color, "dtg:background"));
+        set(parseColor(data.color, data.type));
       } catch (error) {
         console.warn((error as Error).message);
       }
