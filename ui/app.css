@@ -626,7 +626,7 @@ button.entry-lock[aria-disabled="true"] {
 .system-overview > :only-child {
   grid-column: 1 / -1;
 }
-@container (max-width: 640px) {
+@container (max-width: 960px) {
   .system-overview > .box {
     grid-column: 1 / -1;
   }

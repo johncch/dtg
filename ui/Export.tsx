@@ -5,13 +5,14 @@ import type { ResolvedDefinition } from "../src/engine/resolve.js";
 import type { Snapshot } from "../src/engine/snapshot.js";
 import { Popup } from "./Popup.js";
 
-type Format = "css" | "tailwind" | "scss" | "dtcg";
+type Format = "css" | "tailwind" | "scss" | "dtcg" | "definition";
 
 const FORMATS: { format: Format; label: string; suffix: string }[] = [
   { format: "css", label: "CSS", suffix: ".css" },
   { format: "tailwind", label: "Tailwind", suffix: ".tailwind.css" },
   { format: "scss", label: "SCSS", suffix: ".scss" },
   { format: "dtcg", label: "DTCG", suffix: ".tokens.json" },
+  { format: "definition", label: "dtg Definition", suffix: "" },
 ];
 
 function emit(resolved: ResolvedDefinition, format: Format): string {
@@ -20,10 +21,21 @@ function emit(resolved: ResolvedDefinition, format: Format): string {
   return format === "tailwind" ? emitTailwind(resolved) : emitCss(resolved);
 }
 
-function definitionStem(path: string): string {
-  const name = path.split(/[\\/]/).at(-1) ?? "";
-  return name.replace(/(\.dtg)?\.ya?ml$/, "") || "colors";
+function baseName(path: string): string {
+  return path.split(/[\\/]/).at(-1) ?? "";
 }
+
+function definitionStem(path: string): string {
+  return baseName(path).replace(/(\.dtg)?\.ya?ml$/, "") || "colors";
+}
+
+const MIME: Record<Format, string> = {
+  css: "text/css",
+  tailwind: "text/css",
+  scss: "text/css",
+  dtcg: "application/json",
+  definition: "text/yaml",
+};
 
 /**
  * The working copy written out in any format, unsaved edits included. A copy
@@ -32,13 +44,19 @@ function definitionStem(path: string): string {
 export function Export({ resolved, working }: { resolved: ResolvedDefinition; working: Snapshot }) {
   const [format, setFormat] = useState<Format>("css");
   const blocked = working.error != null || working.problems.length > 0;
-  const text = useMemo(() => (blocked ? null : emit(resolved, format)), [blocked, resolved, format]);
-  const fileName = definitionStem(working.definition.path) + FORMATS.find((entry) => entry.format === format)!.suffix;
+  const text = useMemo(() => {
+    if (format === "definition") return working.definition.text;
+    return blocked ? null : emit(resolved, format);
+  }, [blocked, resolved, format, working.definition.text]);
+  const fileName =
+    format === "definition"
+      ? baseName(working.definition.path)
+      : definitionStem(working.definition.path) + FORMATS.find((entry) => entry.format === format)!.suffix;
   const unsaved = working.changes.length;
 
   const download = () => {
     if (text == null) return;
-    const url = URL.createObjectURL(new Blob([text], { type: format === "dtcg" ? "application/json" : "text/css" }));
+    const url = URL.createObjectURL(new Blob([text], { type: MIME[format] }));
     const link = document.createElement("a");
     link.href = url;
     link.download = fileName;

@@ -59,25 +59,28 @@ export function ColorTip({
   const trigger = useRef<HTMLButtonElement>(null);
   const [triggerHeight, setTriggerHeight] = useState(0);
   return (
-    <Tooltip.Root
-      open={open && !suppressed}
-      onOpenChange={(next) => {
-        if (next && inside) setTriggerHeight(trigger.current?.offsetHeight ?? 0);
-        setOpen(next);
-      }}
-    >
-      <Tooltip.Trigger asChild ref={trigger}>{children}</Tooltip.Trigger>
-      <Tooltip.Portal>
-        <Tooltip.Content
-          className="tip"
-          side={inside ? "bottom" : side}
-          sideOffset={inside ? INSIDE_INSET - triggerHeight : 6}
-          collisionPadding={8}
-        >
-          <ColorFacts color={color} reference={reference} />
-        </Tooltip.Content>
-      </Tooltip.Portal>
-    </Tooltip.Root>
+    // Its own provider, so a neighboring swatch's open tooltip never skips this one's delay.
+    <Tooltip.Provider delayDuration={400} skipDelayDuration={0}>
+      <Tooltip.Root
+        open={open && !suppressed}
+        onOpenChange={(next) => {
+          if (next && inside) setTriggerHeight(trigger.current?.offsetHeight ?? 0);
+          setOpen(next);
+        }}
+      >
+        <Tooltip.Trigger asChild ref={trigger}>{children}</Tooltip.Trigger>
+        <Tooltip.Portal>
+          <Tooltip.Content
+            className="tip"
+            side={inside ? "bottom" : side}
+            sideOffset={inside ? INSIDE_INSET - triggerHeight : 6}
+            collisionPadding={8}
+          >
+            <ColorFacts color={color} reference={reference} />
+          </Tooltip.Content>
+        </Tooltip.Portal>
+      </Tooltip.Root>
+    </Tooltip.Provider>
   );
 }
 
