@@ -1832,6 +1832,10 @@ button.editor-source-mode[aria-pressed="true"] {
 .editor-menu-item[data-highlighted] {
   background: var(--hover);
 }
+a.editor-menu-item {
+  color: inherit;
+  text-decoration: none;
+}
 .editor-menu-check {
   display: grid;
   place-items: center;
