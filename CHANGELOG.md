@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.6.3] - 2026-12-01
+
+- The Export window can also copy or download the definition itself, as
+  "dtg Definition", with unsaved edits included. In a copy written by
+  `dtg docs`, this is how to take a definition you edited there back out.
+
 ## [0.6.2] - 2026-11-30
 
 - Fixes duplicate breaking on definition files with $root definitions
